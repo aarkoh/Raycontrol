@@ -643,7 +643,7 @@ window.openDetail=function(id){
       return '<div class="ir">'
         +'<span class="il">'+v.invNo+'</span>'
         +'<span class="iv" style="display:flex;align-items:center;gap:8px">'
-          +(v.currency||'SGD')+' '+fmt2(v.amount)
+          +'<span>'+(v.currency||'SGD')+' '+fmt2(v.amount)+(((v.currency||'SGD')!=='SGD'&&paid&&parseFloat(v.paidSGD))?'<span style="display:block;font-size:11px;font-weight:500;color:#1a6641;text-align:right">Paid SGD '+fmt2(v.paidSGD)+'</span>':'')+'</span>'
           +'<span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:'+(paid?'#EAF3DE':'#FCEBEB')+';color:'+(paid?'#1a6641':'#A32D2D')+'">'+(paid?'Paid':'Unpaid')+'</span>'
         +'</span>'
       +'</div>';
