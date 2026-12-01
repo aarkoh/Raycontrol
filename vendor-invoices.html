@@ -189,6 +189,7 @@ window.setF=function(f,el){
 window.renderList=function(){
   const q=(document.getElementById('srch').value||'').toLowerCase();
   const list=Object.entries(vis).filter(([id,v])=>{
+    if(v.archived) return false; // archived invoices are manager-only
     if(filt==='paid'&&v.status!=='paid') return false;
     if(filt==='unpaid'&&v.status==='paid') return false;
     const searchText=[v.vendorName,v.invNo,...(v.jobRef||'').split(','),v.desc,...(v.lineItems||[]).map(l=>l.desc)].filter(Boolean).join(' ');
