@@ -120,6 +120,7 @@ td.nr{text-align:right}
     <div class="chip" onclick="setF('all',this)">All</div>
     <div class="chip on" onclick="setF('unpaid',this)">Unpaid</div>
     <div class="chip" onclick="setF('paid',this)">Paid</div>
+    <div class="chip" onclick="setF('archived',this)" style="margin-left:auto">&#128451; Archived <span id="archCount" style="opacity:.7"></span></div>
   </div>
 
   <div class="tw">
@@ -139,7 +140,7 @@ td.nr{text-align:right}
           <th style="text-align:center">Actions</th>
         </tr>
       </thead>
-      <tbody id="viTbody"><tr><td colspan="8" class="empty">Loading&hellip;</td></tr></tbody>
+      <tbody id="viTbody"><tr><td colspan="11" class="empty">Loading&hellip;</td></tr></tbody>
     </table>
   </div>
   <div style="font-size:11px;color:#aaa;margin-top:8px;text-align:right" id="rc"></div>
@@ -290,6 +291,8 @@ window.setF=function(f,el){
 window.renderTable=function(){
   const q=(document.getElementById('srch').value||'').toLowerCase();
   const list=Object.entries(vis).filter(([id,v])=>{
+    if(filt==='archived') { if(!v.archived) return false; }
+    else if(v.archived) return false;
     if(filt==='paid'&&v.status!=='paid') return false;
     if(filt==='unpaid'&&v.status==='paid') return false;
     if(q&&![v.vendorName,v.invNo,v.jobRef,v.desc].filter(Boolean).some(x=>x.toLowerCase().includes(q))) return false;
@@ -317,6 +320,8 @@ window.renderTable=function(){
   document.getElementById('sTotal').textContent=all.length;
   document.getElementById('sUnpaid').textContent=all.filter(v=>v.status!=='paid').length;
   // stats computed async above via viFetchFx
+  var _ac=all.filter(function(v){return v.archived;}).length;
+  document.getElementById('archCount').textContent=_ac?'('+_ac+')':'';
   document.getElementById('rc').textContent=list.length+' invoice'+(list.length!==1?'s':'')+' shown';
   // Re-attach checkbox listeners after render, restore checked state
   setTimeout(function(){
@@ -334,7 +339,7 @@ window.renderTable=function(){
   }, 0);
 
   const tbody=document.getElementById('viTbody');
-  if(!list.length){tbody.innerHTML='<tr><td colspan="8" class="empty">No vendor invoices found.</td></tr>';return;}
+  if(!list.length){tbody.innerHTML='<tr><td colspan="11" class="empty">No vendor invoices found.</td></tr>';return;}
   tbody.innerHTML=list.map(([id,v])=>{
     const paid=v.status==='paid';
     return '<tr>'
@@ -349,12 +354,17 @@ window.renderTable=function(){
       +'<td><span class="badge '+(paid?'b-paid':'b-unpaid')+'">'+(paid?'Paid':'Unpaid')+'</span></td>'
       +'<td class="hsm" style="font-size:12px;color:#888">'+(v.createdBy||'—')+'</td>'
       +'<td style="text-align:center;white-space:nowrap;display:flex;gap:6px;justify-content:center">'
-        +(paid
-          ?'<button class="bsm" onclick="togglePaid(\''+id+'\',false)" style="border-color:#854F0B;color:#854F0B">Mark Unpaid</button>'
-           +'<button class="bsm" onclick="printPayAdvice(\''+id+'\')" style="border-color:#1a6641;color:#1a6641;background:#EAF3DE;font-weight:600">&#128424; Pay Advice</button>'
-          :'<button class="bsm bg" onclick="openMarkPaid(\''+id+'\',\''+((v.currency)||'SGD')+'\','+(parseFloat(v.amount)||0)+')">&checkmark; Mark Paid</button>'
+        +(v.archived
+          ?'<button class="bsm" onclick="printPayAdvice(\''+id+'\')" style="border-color:#1a6641;color:#1a6641;background:#EAF3DE;font-weight:600">&#128424; Pay Advice</button>'
+           +'<button class="bsm" onclick="setArchived(\''+id+'\',false)" style="border-color:#555;color:#555">&#8617; Unarchive</button>'
+          :(paid
+            ?'<button class="bsm" onclick="togglePaid(\''+id+'\',false)" style="border-color:#854F0B;color:#854F0B">Mark Unpaid</button>'
+             +'<button class="bsm" onclick="printPayAdvice(\''+id+'\')" style="border-color:#1a6641;color:#1a6641;background:#EAF3DE;font-weight:600">&#128424; Pay Advice</button>'
+             +'<button class="bsm" onclick="setArchived(\''+id+'\',true)" style="border-color:#555;color:#555">&#128451; Archive</button>'
+            :'<button class="bsm bg" onclick="openMarkPaid(\''+id+'\',\''+((v.currency)||'SGD')+'\','+(parseFloat(v.amount)||0)+')">&checkmark; Mark Paid</button>'
+          )
+          +'<button class="bsm" onclick="openEdit(\''+id+'\')" style="border-color:#185FA5;color:#185FA5">Edit</button>'
         )
-        +'<button class="bsm" onclick="openEdit(\''+id+'\')" style="border-color:#185FA5;color:#185FA5">Edit</button>'
         +'<button class="bsm bd" onclick="delInv(\''+id+'\')">Delete</button>'
       +'</td>'
       +'</tr>';
@@ -393,6 +403,17 @@ window.togglePaid=async function(id,paid){
     const upd={status:'unpaid',paymentRef:'',updatedAt:new Date().toISOString()};
     await update(ref(db,'vendorInvoices/'+id),upd);
     toast('Marked as unpaid');
+  }catch(e){toast('Error: '+e.message);}
+};
+
+window.setArchived=async function(id,on){
+  const v=vis[id]||{};
+  if(on&&v.status!=='paid'){toast('Only paid invoices can be archived');return;}
+  try{
+    await update(ref(db,'vendorInvoices/'+id),on
+      ?{archived:true,archivedAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
+      :{archived:false,archivedAt:null,updatedAt:new Date().toISOString()});
+    toast(on?'Invoice archived':'Invoice restored');
   }catch(e){toast('Error: '+e.message);}
 };
 
