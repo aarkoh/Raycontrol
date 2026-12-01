@@ -640,7 +640,7 @@ function buildDetail(id){
         +'<div><div style="font-weight:600">'+v.invNo+' &nbsp;·&nbsp; '+v.vendorName+'</div>'
         +'<div style="font-size:11px;color:#555">'+(v.invDate?fmtD(v.invDate)+' ':'')+' '+(v.desc||'')+'</div></div>'
         +'<div style="display:flex;align-items:center;gap:8px">'
-          +'<span style="font-weight:600">'+(v.currency||'SGD')+' '+fmt(v.amount)+'</span>'
+          +'<span style="font-weight:600">'+(v.currency||'SGD')+' '+fmt(v.amount)+(((v.currency||'SGD')!=='SGD'&&paid&&parseFloat(v.paidSGD))?'<span style="display:block;font-size:11px;font-weight:500;color:#1a6641;text-align:right">Paid SGD '+fmt(v.paidSGD)+'</span>':'')+'</span>'
           +'<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:'+(paid?'#EAF3DE':'#FCEBEB')+';color:'+(paid?'#1a6641':'#A32D2D')+'">'+(paid?'Paid ✓':'Unpaid')+'</span>'
         +'</div>'
       +'</div>';
