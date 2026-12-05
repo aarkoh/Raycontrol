@@ -2322,7 +2322,7 @@ window.printSOA = function() {
           </select></div>
         <div><label style="font-size:11px;font-weight:600;color:#555;display:block;margin-bottom:3px">Currency</label>
           <select id="jm_cur" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit;box-sizing:border-box">
-            <option value="SGD">SGD</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="JPY">JPY</option>
+            <option value="SGD">SGD</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="JPY">JPY</option><option value="GBP">GBP</option>
           </select></div>
       </div>
 
@@ -2569,7 +2569,7 @@ function jmAddLI(desc,qty,unit,price,vendorId,cost,costCur){
   // Cost currency
   var ccSel=document.createElement('select');ccSel.id='jm_lcc_'+n;
   ccSel.style.cssText='width:48px;font-size:11px;padding:3px 2px;border:1px solid #f0c08a;border-radius:4px;background:#FAEEDA;font-family:inherit';
-  ['SGD','USD','EUR','JPY','SEK'].forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;if(c===costCur)o.selected=true;ccSel.appendChild(o);});
+  ['SGD','USD','EUR','JPY','GBP','SEK'].forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;if(c===costCur)o.selected=true;ccSel.appendChild(o);});
   tr.cells[7].appendChild(ccSel);
   // Vendor select
   var vs=document.createElement('select');vs.id='jm_lv_'+n;
@@ -2640,7 +2640,7 @@ function jmAddSubLI(parentN,desc,qty,unit,price,vendorId,cost,costCur){
   // Cost currency
   var ccSel=document.createElement('select');ccSel.id='jm_lcc_'+id;
   ccSel.style.cssText='width:48px;font-size:11px;padding:3px 2px;border:1px solid #f0c08a;border-radius:4px;background:#FAEEDA;font-family:inherit';
-  ['SGD','USD','EUR','JPY','SEK'].forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;if(c===costCur)o.selected=true;ccSel.appendChild(o);});
+  ['SGD','USD','EUR','JPY','GBP','SEK'].forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;if(c===costCur)o.selected=true;ccSel.appendChild(o);});
   tr.cells[7].appendChild(ccSel);
   // Vendor
   var vs=document.createElement('select');vs.id='jm_lv_'+id;

@@ -178,6 +178,7 @@ td.nr{text-align:right}
           <option value="JPY">JPY</option>
           <option value="CNY">CNY</option>
           <option value="GBP">GBP</option>
+          <option value="SEK">SEK</option>
         </select>
       </div>
     <div class="fi">
@@ -251,7 +252,7 @@ function viFetchFx(cb){
   if(_viFxFetching){setTimeout(function(){viFetchFx(cb);},300);return;}
   _viFxFetching=true;
   // Use /latest endpoint — simpler and more reliable than date-range
-  fetch('https://api.frankfurter.app/latest?from=SGD&to=USD,EUR,JPY,SEK,CNY,GBP,AUD,HKD,GBP')
+  fetch('https://api.frankfurter.app/latest?from=SGD&to=USD,EUR,JPY,SEK,CNY,GBP,AUD,HKD')
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(data){
       // data.rates = {USD: 0.74, JPY: 109.5, ...} (SGD → foreign)
